@@ -1,26 +1,28 @@
 package com.example.demo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.LocalDateTime;
 
-public class ArticleResponse {
-
-    private final Long id;
-    private final String title;
-    private final String author;
-    private final LocalDateTime date;
-    private final String content;
-
-    public ArticleResponse(Long id, String title, String author, LocalDateTime date, String content) {
-        this.id = id;
-        this.title = title;
-        this.author = author;
-        this.date = date;
-        this.content = content;
+public record ArticleResponse(
+        Long id,
+        @JsonProperty("author_id") Long authorId,
+        @JsonProperty("board_id") Long boardId,
+        String title,
+        String content,
+        @JsonProperty("created_date") @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createdDate,
+        @JsonProperty("modified_date") @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime modifiedDate
+) {
+    public static ArticleResponse from(Article article) {
+        return new ArticleResponse(
+                article.getId(),
+                article.getAuthorId(),
+                article.getBoardId(),
+                article.getTitle(),
+                article.getContent(),
+                article.getCreatedDate(),
+                article.getModifiedDate()
+        );
     }
-
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public String getAuthor() { return author; }
-    public LocalDateTime getDate() { return date; }
-    public String getContent() { return content; }
 }

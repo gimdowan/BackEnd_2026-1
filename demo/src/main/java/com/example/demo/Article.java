@@ -23,14 +23,7 @@ public class Article {
         this.modifiedDate = modifiedDate;
     }
 
-    public void update(String title, String content) {
-        this.title = title;
-        this.content = content;
-        this.modifiedDate = LocalDateTime.now();
-    }
-
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
     public Long getAuthorId() { return authorId; }
     public Long getBoardId() { return boardId; }
     public String getTitle() { return title; }

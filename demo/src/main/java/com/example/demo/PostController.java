@@ -9,17 +9,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class PostController {
 
     private final ArticleService articleService;
-    private final BoardRepository boardRepository;
+    private final BoardDao boardDao;
 
-    public PostController(ArticleService articleService, BoardRepository boardRepository) {
+    public PostController(ArticleService articleService, BoardDao boardDao) {
         this.articleService = articleService;
-        this.boardRepository = boardRepository;
+        this.boardDao = boardDao;
     }
 
     @GetMapping("/posts")
-    public String posts(@RequestParam(defaultValue = "1") Long boardId, Model model) {
-        Board board = boardRepository.findById(boardId);
-        model.addAttribute("boardName", board == null ? "게시판" : board.getName());
+    public String posts(@RequestParam Long boardId, Model model) {
+        Board board = boardDao.findById(boardId);
+        model.addAttribute("boardName", board == null ? "존재하지 않는 게시판" : board.getName());
         model.addAttribute("articles", articleService.findAllByBoardId(boardId));
         return "posts";
     }

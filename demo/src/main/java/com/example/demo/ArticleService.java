@@ -1,64 +1,55 @@
 package com.example.demo;
 
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
 public class ArticleService {
 
-    private final ArticleRepository articleRepository;
-    private final MemberRepository memberRepository;
+    private final ArticleDao articleDao;
 
-    public ArticleService(ArticleRepository articleRepository, MemberRepository memberRepository) {
-        this.articleRepository = articleRepository;
-        this.memberRepository = memberRepository;
+    public ArticleService(ArticleDao articleDao) {
+        this.articleDao = articleDao;
     }
+
     public List<ArticleResponse> findAll() {
-        return articleRepository.findAll().stream()
-                .map(this::toResponse)
+        return articleDao.findAll().stream()
+                .map(ArticleResponse::from)
                 .toList();
     }
 
     public List<ArticleResponse> findAllByBoardId(Long boardId) {
-        return articleRepository.findAllByBoardId(boardId).stream()
-                .map(this::toResponse)
+        return articleDao.findAllByBoardId(boardId).stream()
+                .map(ArticleResponse::from)
                 .toList();
     }
+
     public ArticleResponse findById(Long id) {
-        Article article = articleRepository.findById(id);
+        Article article = articleDao.findById(id);
         if (article == null) {
             return null;
         }
-        return toResponse(article);
+        return ArticleResponse.from(article);
     }
 
     public ArticleResponse create(ArticleRequest request) {
-        Article article = new Article(request.authorId(), request.boardId(), request.title(), request.content());
-        return toResponse(articleRepository.save(article));
+        Long id = articleDao.insert(request.getAuthorId(), request.getBoardId(),
+                request.getTitle(), request.getContent());
+        return findById(id);
     }
 
     public ArticleResponse update(Long id, ArticleRequest request) {
-        Article article = articleRepository.findById(id);
+        Article article = articleDao.findById(id);
         if (article == null) {
             return null;
         }
-        article.update(request.title(), request.content());
-        return toResponse(article);
+        Long boardId = (request.getBoardId() != null) ? request.getBoardId() : article.getBoardId();
+        articleDao.update(id, boardId, request.getTitle(), request.getContent());
+        return findById(id);
     }
 
     public boolean delete(Long id) {
-        return articleRepository.delete(id) != null;
-    }
-
-    private ArticleResponse toResponse(Article article) {
-        Member author = memberRepository.findById(article.getAuthorId());
-        String authorName = (author == null) ? "알 수 없음" : author.getName();
-        return new ArticleResponse(
-                article.getId(),
-                article.getTitle(),
-                authorName,
-                article.getCreatedDate(),
-                article.getContent()
-        );
+        return articleDao.delete(id) > 0;
     }
 }
