@@ -12,13 +12,15 @@ public class Article {
     private LocalDateTime createdDate;
     private LocalDateTime modifiedDate;
 
-    public Article(Long authorId, Long boardId, String title, String content) {
+    public Article(Long id, Long authorId, Long boardId, String title, String content,
+                   LocalDateTime createdDate, LocalDateTime modifiedDate) {
+        this.id = id;
         this.authorId = authorId;
         this.boardId = boardId;
         this.title = title;
         this.content = content;
-        this.createdDate = LocalDateTime.now();
-        this.modifiedDate = this.createdDate;
+        this.createdDate = createdDate;
+        this.modifiedDate = modifiedDate;
     }
 
     public void update(String title, String content) {
