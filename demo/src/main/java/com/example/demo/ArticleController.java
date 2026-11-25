@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
 @RestController
 @RequestMapping("/articles")
 public class ArticleController {
@@ -21,8 +22,11 @@ public class ArticleController {
         this.articleService = articleService;
     }
     @GetMapping
-    public List<ArticleResponse> getAll() {
-        return articleService.findAll();
+    public List<ArticleResponse> getAll(@RequestParam(required = false) Long boardId) {
+        if (boardId == null) {
+            return articleService.findAll();
+        }
+        return articleService.findAllByBoardId(boardId);
     }
     @PostMapping
     public ResponseEntity<ArticleResponse> create(@RequestBody ArticleRequest request) {
