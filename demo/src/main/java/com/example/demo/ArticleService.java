@@ -1,10 +1,11 @@
 package com.example.demo;
 
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ArticleService {
 
     private final ArticleDao articleDao;
@@ -32,13 +33,13 @@ public class ArticleService {
         }
         return ArticleResponse.from(article);
     }
-
+    @Transactional
     public ArticleResponse create(ArticleRequest request) {
         Long id = articleDao.insert(request.getAuthorId(), request.getBoardId(),
                 request.getTitle(), request.getContent());
         return findById(id);
     }
-
+    @Transactional
     public ArticleResponse update(Long id, ArticleRequest request) {
         Article article = articleDao.findById(id);
         if (article == null) {
@@ -48,7 +49,7 @@ public class ArticleService {
         articleDao.update(id, boardId, request.getTitle(), request.getContent());
         return findById(id);
     }
-
+    @Transactional
     public boolean delete(Long id) {
         return articleDao.delete(id) > 0;
     }
