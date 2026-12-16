@@ -60,20 +60,22 @@ public class ArticleDao {
         return keyHolder.getKey().longValue();
     }
 
-    public int update(Long id, Long boardId, String title, String content) {
-        String sql = "UPDATE article SET board_id = ?, title = ?, content = ? WHERE id = ?";
-        return jdbcTemplate.update(sql, boardId, title, content, id);
+    public int update(Long id, Long authorId, Long boardId, String title, String content) {
+        String sql = "UPDATE article SET author_id = ?, board_id = ?, title = ?, content = ? WHERE id = ?";
+        return jdbcTemplate.update(sql, authorId, boardId, title, content, id);
     }
 
     public int delete(Long id) {
         String sql = "DELETE FROM article WHERE id = ?";
         return jdbcTemplate.update(sql, id);
     }
+
     public boolean existsByAuthorId(Long authorId) {
         String sql = "SELECT COUNT(*) FROM article WHERE author_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, authorId);
         return count != null && count > 0;
     }
+
     public boolean existsByBoardId(Long boardId) {
         String sql = "SELECT COUNT(*) FROM article WHERE board_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, boardId);
