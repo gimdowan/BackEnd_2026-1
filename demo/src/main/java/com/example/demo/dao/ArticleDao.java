@@ -74,4 +74,9 @@ public class ArticleDao {
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, authorId);
         return count != null && count > 0;
     }
+    public boolean existsByBoardId(Long boardId) {
+        String sql = "SELECT COUNT(*) FROM article WHERE board_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, boardId);
+        return count != null && count > 0;
+    }
 }
