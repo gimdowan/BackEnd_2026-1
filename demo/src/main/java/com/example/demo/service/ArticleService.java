@@ -1,5 +1,9 @@
-package com.example.demo;
+package com.example.demo.service;
 
+import com.example.demo.domain.Article;
+import com.example.demo.dao.ArticleDao;
+import com.example.demo.dto.ArticleRequest;
+import com.example.demo.dto.ArticleResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
