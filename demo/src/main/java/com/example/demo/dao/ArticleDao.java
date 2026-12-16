@@ -69,4 +69,9 @@ public class ArticleDao {
         String sql = "DELETE FROM article WHERE id = ?";
         return jdbcTemplate.update(sql, id);
     }
+    public boolean existsByAuthorId(Long authorId) {
+        String sql = "SELECT COUNT(*) FROM article WHERE author_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, authorId);
+        return count != null && count > 0;
+    }
 }
