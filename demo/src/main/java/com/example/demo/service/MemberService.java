@@ -34,8 +34,9 @@ public class MemberService {
         if (memberDao.existsByEmail(request.getEmail())) {
             throw new CustomException(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다.");
         }
-        Long id = memberDao.insert(request.getName(), request.getEmail(), request.getPassword());
-        return findById(id);
+        Member member = memberDao.save(
+                new Member(request.getName(), request.getEmail(), request.getPassword()));
+        return MemberResponse.from(member);
     }
 
     @Transactional
@@ -48,17 +49,17 @@ public class MemberService {
         if (memberDao.existsByEmailExceptId(email, id)) {
             throw new CustomException(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다.");
         }
-        memberDao.update(id, name, email, password);
-        return findById(id);
+        member.update(name, email, password);
+        return MemberResponse.from(member);
     }
 
     @Transactional
     public void delete(Long id) {
-        getMember(id);
+        Member member = getMember(id);
         if (articleDao.existsByAuthorId(id)) {
             throw new CustomException(HttpStatus.BAD_REQUEST, "작성한 게시물이 있는 사용자는 삭제할 수 없습니다.");
         }
-        memberDao.delete(id);
+        memberDao.delete(member);
     }
 
     private Member getMember(Long id) {
