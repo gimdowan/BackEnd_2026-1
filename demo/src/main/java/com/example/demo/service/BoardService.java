@@ -31,27 +31,27 @@ public class BoardService {
         if (request.getName() == null) {
             throw new CustomException(HttpStatus.BAD_REQUEST, "게시판 이름은 필수 값입니다.");
         }
-        Long id = boardDao.insert(request.getName());
-        return findById(id);
+        Board board = boardDao.save(new Board(request.getName()));
+        return BoardResponse.from(board);
     }
 
     @Transactional
     public BoardResponse update(Long id, BoardRequest request) {
-        getBoard(id);
+        Board board = getBoard(id);
         if (request.getName() == null) {
             throw new CustomException(HttpStatus.BAD_REQUEST, "게시판 이름은 필수 값입니다.");
         }
-        boardDao.update(id, request.getName());
-        return findById(id);
+        board.update(request.getName());
+        return BoardResponse.from(board);
     }
 
     @Transactional
     public void delete(Long id) {
-        getBoard(id);
+        Board board = getBoard(id);
         if (articleDao.existsByBoardId(id)) {
             throw new CustomException(HttpStatus.BAD_REQUEST, "게시물이 있는 게시판은 삭제할 수 없습니다.");
         }
-        boardDao.delete(id);
+        boardDao.delete(board);
     }
 
     private Board getBoard(Long id) {
