@@ -1,26 +1,58 @@
 package com.example.demo.domain;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "article")
 public class Article {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "author_id", nullable = false)
     private Long authorId;
+
+    @Column(name = "board_id", nullable = false)
     private Long boardId;
+
+    @Column(name = "title", nullable = false)
     private String title;
+
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
+
+    @Column(name = "created_date", updatable = false)
     private LocalDateTime createdDate;
+
+    @Column(name = "modified_date")
     private LocalDateTime modifiedDate;
 
-    public Article(Long id, Long authorId, Long boardId, String title, String content,
-                   LocalDateTime createdDate, LocalDateTime modifiedDate) {
-        this.id = id;
+    protected Article() {
+    }
+
+    public Article(Long authorId, Long boardId, String title, String content) {
         this.authorId = authorId;
         this.boardId = boardId;
         this.title = title;
         this.content = content;
-        this.createdDate = createdDate;
-        this.modifiedDate = modifiedDate;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdDate = now;
+        this.modifiedDate = now;
+    }
+
+    public void update(Long authorId, Long boardId, String title, String content) {
+        this.authorId = authorId;
+        this.boardId = boardId;
+        this.title = title;
+        this.content = content;
+        this.modifiedDate = LocalDateTime.now();
     }
 
     public Long getId() { return id; }

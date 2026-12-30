@@ -55,9 +55,9 @@ public class ArticleService {
         validateMemberExists(request.getAuthorId());
         validateBoardExists(request.getBoardId());
 
-        Long id = articleDao.insert(request.getAuthorId(), request.getBoardId(),
-                request.getTitle(), request.getContent());
-        return findById(id);
+        Article article = articleDao.save(new Article(
+                request.getAuthorId(), request.getBoardId(), request.getTitle(), request.getContent()));
+        return ArticleResponse.from(article);
     }
 
     @Transactional
@@ -71,14 +71,14 @@ public class ArticleService {
         validateMemberExists(authorId);
         validateBoardExists(boardId);
 
-        articleDao.update(id, authorId, boardId, title, content);
-        return findById(id);
+        article.update(authorId, boardId, title, content);
+        return ArticleResponse.from(article);
     }
 
     @Transactional
     public void delete(Long id) {
-        getArticle(id);
-        articleDao.delete(id);
+        Article article = getArticle(id);
+        articleDao.delete(article);
     }
 
     private Article getArticle(Long id) {
